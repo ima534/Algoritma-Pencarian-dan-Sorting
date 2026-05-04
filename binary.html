@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Custom Binary Search</title>
+    <style>
+        :root { --bg: #0b0e14; --cyan: #00f2ff; --text: #e0e6ed; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .ai-card { background: #151921; padding: 30px; border-radius: 20px; border: 1px solid rgba(0, 242, 255, 0.2); width: 600px; text-align: center; }
+        
+        .input-section { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        input { background: #000; border: 1px solid var(--cyan); color: var(--cyan); padding: 10px; border-radius: 8px; font-family: monospace; }
+        
+        .visualizer { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 20px 0; min-height: 50px; }
+        .node { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid #333; border-radius: 6px; transition: 0.3s; font-weight: bold; font-size: 14px; }
+        
+        .active { border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan); color: var(--cyan); transform: scale(1.1); }
+        .ignored { opacity: 0.2; transform: scale(0.8); }
+        .found { background: #2ecc71; border-color: #2ecc71; color: #000; }
+
+        .status-box { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border-left: 3px solid var(--cyan); font-family: monospace; font-size: 13px; text-align: left; margin-bottom: 20px; min-height: 20px; }
+        .controls { display: flex; justify-content: center; gap: 10px; }
+        button { background: rgba(0, 242, 255, 0.1); border: 1px solid var(--cyan); color: var(--cyan); padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; text-transform: uppercase; }
+        button:hover { background: var(--cyan); color: #000; }
+    </style>
+</head>
+<body>
+
+<div class="ai-card">
+    <h3 style="color: var(--cyan); margin-top: 0;">CUSTOM_DATA_SEARCH.exe</h3>
+    
+    <div class="input-section">
+        <label style="font-size: 12px; text-align: left;">INPUT DATA (pisahkan dengan koma):</label>
+        <input type="text" id="arrayInput" value="12, 45, 7, 23, 56, 30, 18">
+        <button onclick="loadData()">Load & Sort Data</button>
+    </div>
+
+    <div class="status-box" id="msg">> Masukkan data lalu klik Load.</div>
+    
+    <div class="visualizer" id="viz"></div>
+
+    <div class="controls">
+        <span style="align-self: center;">Target:</span>
+        <input type="number" id="target" value="23" style="width: 60px;">
+        <button onclick="step()">Execute Step</button>
+    </div>
+</div>
+
+<script>
+    let data = [];
+    let low, high, mid, foundIdx;
+
+    function loadData() {
+        const rawInput = document.getElementById('arrayInput').value;
+        // Mengubah string menjadi array angka dan mengurutkannya
+        data = rawInput.split(',')
+                       .map(n => parseInt(n.trim()))
+                       .filter(n => !isNaN(n))
+                       .sort((a, b) => a - b);
+        
+        low = 0; 
+        high = data.length - 1; 
+        mid = -1; 
+        foundIdx = -1;
+        
+        document.getElementById('msg').innerText = "> Data berhasil diurutkan sistem. Siap mencari.";
+        render();
+    }
+
+    function render() {
+        document.getElementById('viz').innerHTML = data.map((v, i) => {
+            let cls = 'node';
+            if (i === foundIdx) cls += ' found';
+            else if (i === mid) cls += ' active';
+            else if (i < low || i > high) cls += ' ignored';
+            return `<div class="${cls}">${v}</div>`;
+        }).join('');
+    }
+
+    function step() {
+        if (data.length === 0) return alert("Klik 'Load Data' terlebih dahulu!");
+        if (foundIdx !== -1) return;
+
+        const target = parseInt(document.getElementById('target').value);
+
+        if (low <= high) {
+            mid = Math.floor((low + high) / 2);
+            render();
+            
+            if (data[mid] === target) {
+                foundIdx = mid;
+                document.getElementById('msg').innerText = `> SUCCESS: ${target} ditemukan di indeks ${mid}.`;
+                render();
+            } else if (data[mid] < target) {
+                document.getElementById('msg').innerText = `> ${target} > ${data[mid]}. Scan sektor kanan.`;
+                low = mid + 1;
+            } else {
+                document.getElementById('msg').innerText = `> ${target} < ${data[mid]}. Scan sektor kiri.`;
+                high = mid - 1;
+            }
+        } else {
+            document.getElementById('msg').innerText = "> ERROR: Target tidak ditemukan.";
+        }
+    }
+
+    // Load data pertama kali
+    loadData();
+</script>
+</body>
+</html>
